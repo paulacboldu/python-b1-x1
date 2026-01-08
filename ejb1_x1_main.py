@@ -48,24 +48,82 @@ el valor pasado como filtro y la oración tiene una longitud de la cadena de tex
 from util_package import text_manager 
 from util_package.text_manager import TEXT, is_newline, is_space, remove_punctuation_marks
 
+def extract_words(text):
+    one_line_text = text.replace("\n", " ")
+    clean_text = remove_punctuation_marks(one_line_text)
+    current_word = ""
+    word_list = []
+
+    for char in clean_text:
+        if not is_space(char):
+            current_word += char
+        else:
+            if current_word:
+                word_list.append(current_word)
+            current_word = ""
+    
+    if current_word:
+        word_list.append(current_word)
+
+    return word_list
+
+
+def extract_sentences(text):
+    current_sentence = ""
+    sentence_list = []
+
+    for char in text:
+        if is_newline(char):
+            sentence_list.append(current_sentence)
+            current_sentence = ""
+        else:
+            current_sentence += char  
+    
+    if current_sentence:
+        sentence_list.append(current_sentence)
+
+    return sentence_list
+
+
 def find_largest_word(text):
-    # Write here your code
-    pass                
+    text_words = extract_words(text)
+    largest_word = ""
+
+    for word in text_words:
+        if len(word) > len(largest_word):
+            largest_word = word
+    
+    return largest_word
+            
 
 def is_palindrome_word(word):
-    # Write here your code
-    pass
-    
+    clean_word = remove_punctuation_marks(word).lower()
+    for i in range(len(clean_word)//2):
+        if clean_word[i] != clean_word[-(i+1)]:
+            return False
+    return True
 
 
 def count_palindrome_words(text):
-    # Write here your code
-    pass
+    text_words = extract_words(text)
+    palindrome_count = 0
+    for word in text_words:
+        if is_palindrome_word(word):
+            palindrome_count += 1
+    return palindrome_count
 
 
 def find_size_largest_sentence(text, filter):
-    # Write here your code
-    pass
+    text_sentences = extract_sentences(text)
+    len_largest_sentence = 0
+    for sentence in text_sentences:
+        if filter in sentence and len(sentence) > len_largest_sentence:
+            len_largest_sentence = len(sentence)
+
+    if len_largest_sentence == 0:
+        raise ValueError("No se han encontrado frases con las características especificadas")
+    
+    return len_largest_sentence
 
 
 # Si quieres probar tu código, descomenta las siguientes líneas y ejecuta el script
